@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="つながるNEST LINE相談に寄せられた1,206件の相談から集約した、保護者のためのよくある質問集">
+<title>つながるNEST よくある質問</title>
+<style>
+  :root{
+    --ink:#22332b;
+    --ground:#f2f5f0;
+    --surface:#ffffff;
+    --primary:#2e6b4f;
+    --primary-soft:#e3ede6;
+    --accent:#c97f2b;
+    --muted:#67766d;
+    --line:#dde5dd;
+    --danger:#a6452f;
+    --radius:14px;
+    --sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+    --serif:"Hiragino Mincho ProN","Yu Mincho",serif;
+  }
+  html{background:var(--ground);}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    line-height:1.75;
+    margin:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{max-width:720px;margin:0 auto;padding:0 16px 64px;}
+
+  /* ---- header ---- */
+  .app-head{padding:36px 4px 8px;}
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;letter-spacing:.14em;color:var(--primary);font-weight:600;
+  }
+  .brand .mark{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--primary);color:#fff;
+    display:grid;place-items:center;font-size:17px;flex:none;
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(26px,5.5vw,34px);
+    font-weight:600;
+    margin:18px 0 10px;
+    letter-spacing:.04em;
+    text-wrap:balance;
+  }
+  .lead{color:var(--muted);font-size:14.5px;margin:0;max-width:36em;}
+  .stats{
+    display:flex;flex-wrap:wrap;gap:8px 22px;
+    margin:18px 0 0;padding:14px 18px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .stat{display:flex;flex-direction:column;gap:1px;}
+  .stat b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--primary);line-height:1.3;}
+  .stat span{font-size:11.5px;color:var(--muted);letter-spacing:.06em;}
+
+  /* ---- search + chips (sticky) ---- */
+  .controls{
+    position:sticky;top:0;z-index:10;
+    background:linear-gradient(var(--ground) 86%,rgba(242,245,240,0));
+    padding:14px 0 12px;margin:10px 0 4px;
+  }
+  .search{position:relative;}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);}
+  .search input{
+    width:100%;box-sizing:border-box;
+    padding:13px 16px 13px 42px;
+    font:inherit;font-size:15px;
+    border:1px solid var(--line);border-radius:999px;
+    background:var(--surface);color:var(--ink);
+    outline:none;
+  }
+  .search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;
+    padding:12px 2px 4px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:none;font:inherit;font-size:13px;
+    padding:7px 14px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    cursor:pointer;white-space:nowrap;
+  }
+  .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .chip:focus-visible,.q:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+
+  /* ---- sections ---- */
+  section.cat{margin:26px 0 0;}
+  .cat-head{display:flex;align-items:baseline;gap:10px;margin:0 4px 10px;}
+  .cat-head h2{
+    font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spacing:.03em;
+  }
+  .cat-head .n{
+    font-size:12px;color:var(--accent);font-weight:600;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .qa{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .q{
+    display:flex;align-items:flex-start;gap:12px;
+    width:100%;box-sizing:border-box;text-align:left;
+    padding:16px 18px;
+    font:inherit;font-size:15px;font-weight:600;line-height:1.6;
+    background:none;border:none;color:var(--ink);cursor:pointer;
+  }
+  .q .qmark{
+    flex:none;width:26px;height:26px;border-radius:8px;
+    background:var(--primary-soft);color:var(--primary);
+    display:grid;place-items:center;
+    font-size:14px;font-weight:700;margin-top:1px;
+  }
+  .q .tgl{
+    flex:none;margin-left:auto;margin-top:4px;color:var(--muted);
+    transition:transform .2s ease;
+  }
+  .qa.open .q .tgl{transform:rotate(180deg);}
+  .a{
+    display:none;
+    padding:2px 18px 18px 56px;
+    font-size:14.5px;color:#3c4a42;
+  }
+  .qa.open .a{display:block;}
+  .a p{margin:0 0 10px;}
+  .a p:last-child{margin-bottom:0;}
+  .a ul{margin:0 0 10px;padding-left:1.2em;}
+  .a li{margin:3px 0;}
+  .say{
+    background:var(--primary-soft);
+    border-radius:10px;
+    padding:10px 14px;margin:10px 0;
+    font-size:14px;
+  }
+  .say b{display:block;font-size:11.5px;letter-spacing:.1em;color:var(--primary);margin-bottom:4px;}
+  @media (max-width:520px){.a{padding-left:18px;}}
+
+  .empty{
+    display:none;text-align:center;color:var(--muted);
+    padding:48px 0;font-size:14px;
+  }
+
+  /* ---- 基本姿勢 ---- */
+  .stance{
+    margin:26px 0 6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px 20px;
+  }
+  .stance h2{
+    font-family:var(--serif);font-size:19px;font-weight:600;
+    margin:0 0 4px;letter-spacing:.03em;
+  }
+  .stance > p{font-size:14px;color:var(--muted);margin:0 0 16px;}
+  .stage{
+    border-left:3px solid var(--primary);
+    padding:2px 0 2px 16px;
+    margin:0 0 16px;
+  }
+  .stage:last-of-type{margin-bottom:0;}
+  .stage .age{
+    font-size:11.5px;letter-spacing:.12em;color:var(--primary);
+    font-weight:700;display:block;margin-bottom:2px;
+  }
+  .stage h3{font-size:15.5px;margin:0 0 6px;}
+  .stage p{font-size:14px;margin:0 0 6px;color:#3c4a42;}
+  .stage ul{font-size:14px;margin:6px 0 0;padding-left:1.2em;color:#3c4a42;}
+  .stage li{margin:4px 0;}
+  .stance .always{
+    margin-top:16px;padding:12px 16px;
+    background:var(--primary-soft);border-radius:10px;
+    font-size:14px;color:var(--ink);
+  }
+  .stance .always b{color:var(--primary);}
+  .stance .always + .always{margin-top:10px;}
+
+  /* ---- footer ---- */
+  .crisis{
+    margin:40px 0 0;padding:18px 20px;
+    background:#faf3ef;border:1px solid #ecd9cf;border-radius:var(--radius);
+  }
+  .crisis h2{font-size:15px;margin:0 0 8px;color:var(--danger);}
+  .crisis p{font-size:13.5px;margin:0 0 6px;}
+  .crisis p:last-child{margin:0;}
+  .note{
+    margin:22px 4px 0;font-size:12px;color:var(--muted);line-height:1.8;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .q .tgl{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+
+<div class="shell">
+  <header class="app-head">
+    <div class="brand"><span class="mark">🪺</span>つながるNEST</div>
+    <h1>よくある質問</h1>
+    <p class="lead">LINE相談チャットに寄せられた相談を分析し、よくある質問と回答の要点をテーマ別にまとめました。</p>
+    <div class="stats">
+      <div class="stat"><b>1,206</b><span>相談メッセージ</span></div>
+      <div class="stat"><b>53</b><span>相談者（家族）</span></div>
+      <div class="stat"><b>10</b><span>テーマ</span></div>
+      <div class="stat"><b>2025.11–2026.5</b><span>集計期間</span></div>
+    </div>
+  </header>
+
+  <section class="stance" aria-label="親の基本姿勢">
+    <h2>まず、親の基本姿勢</h2>
+    <p>個別の悩みに入る前に。お子さんの発達段階によって、親の役割は「コントロール」から「誘導」へと変わっていきます。</p>
+
+    <div class="stage">
+      <span class="age">小学校低学年まで</span>
+      <h3>親が「コントロール」してよい時期</h3>
+      <p>ルールと環境は親が主導で決めて構いません。フィルタリング・時間制限・端末の置き場所など、<strong>仕組みで守る</strong>のがこの時期の役割です。</p>
+      <ul>
+        <li>「なぜダメか」は短くシンプルに伝える</li>
+        <li>守れたら認める・褒める習慣は、この時期から積み重ねる</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <span class="age">思春期に入ったら</span>
+      <h3>コントロールから、「自尊心を守りながらの誘導」へ</h3>
+      <p>力ずくの制限は自尊心を傷つけ、反発や隠れ使用を招きます。とはいえ思春期の脳はまだ発達途上で、<strong>衝動のコントロールは未熟</strong>。「本人に任せる」だけでは守れません。この両方を踏まえた関わりが軸になります。</p>
+      <ul>
+        <li><strong>頭ごなしに否定しない。</strong>まず共感してから、提案する</li>
+        <li>ルールは本人と一緒に決めて、<strong>「自分で決めた」形</strong>にする</li>
+        <li>責めるのではなく「私は心配」と親を主語に伝える（Iメッセージ）</li>
+        <li><strong>うまくいかないことを織り込む。</strong>守れなかったら罰ではなく、「この方法は合わなかった」と確かめて一緒に再設計する</li>
+        <li>課金・金銭など実害の大きい部分だけは、本人の意志力に頼らず<strong>環境整備で物理的に守る</strong></li>
+      </ul>
+    </div>
+
+    <div class="always">
+      <b>うまくいかない ＝ 失敗、ではありません</b> — 「Aという方法は、うちの子には有効ではない」という検証がひとつできただけ。<strong>AでうまくいかなかったらB、と柔軟に次の方法を試していくこと</strong>が何より重要です。一発で正解にたどり着く必要はありません。
+    </div>
+    <div class="always">
+      <b>どの段階でも共通して</b> — 子どもの行動の全責任を親が負おうとしなくて大丈夫です。うまくいかないときは医療・学校・支援機関と分担すること、そして親自身の休息とケアを優先することが、結局は子どもを支える土台になります。
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q-input" type="search" placeholder="キーワードで探す（例：昼夜逆転、課金、不登校）" aria-label="質問を検索">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="テーマで絞り込み"></div>
+  </div>
+
+  <main id="list"></main>
+  <p class="empty" id="empty">該当する質問が見つかりませんでした。<br>別のキーワードでお試しください。</p>
+
+  <aside class="crisis">
+    <h2>緊急のときは</h2>
+    <p>お子さんやご自身に危険が迫っているとき、「消えてしまいたい」という気持ちが強いときは、ひとりで抱え込まず今すぐ相談してください。</p>
+    <p><strong>いのちの電話</strong>：0570-783-556（毎日 10時〜22時）／ <strong>こころの健康相談統一ダイヤル</strong>：0570-064-556 ／ 身の危険があるときは <strong>110番・119番</strong></p>
+  </aside>
+
+  <p class="note">
+    ※ このページは「つながるNEST」LINE相談の会話ログ（2,718メッセージ）から、よくある質問とチャットの回答傾向を要約したものです。個人が特定される情報は含まれていません。件数は各テーマに分類された相談メッセージ数の概数です。実際の対応はお子さんの状況によって異なります。迷ったときは、チャットや専門機関に個別にご相談ください。
+  </p>
+</div>
+
+<script>
+const DATA = [
+  {
+    cat: "ゲーム・スマホのルール", n: "約115件",
+    items: [
+      {
+        q: "使用時間のルールを決めても、子どもが守ってくれません。",
+        a: `<p>もっとも多く寄せられている相談です。ポイントは、ルールを「親が決めて渡す」のではなく「子どもと一緒に決めて、納得感を持たせる」こと。約束を破られたときも、罰や没収ではなく「どうしたら守れそうか」を一緒に考え直します。</p>
+<ul><li>守れたときはすぐに褒める・感謝を伝える（成功体験を積む）</li><li>「最初の5分だけ」など、守りやすい小さなステップに分ける</li><li>破られたときは責めるより、守れなかった理由を一緒に探る</li></ul>
+<div class="say"><b>声かけ例</b>「やめたくない気持ちもわかるよ。どうしたら守れそうか、一緒に考えてみない？」</div>`
+      },
+      {
+        q: "ペアレンタルコントロールを裏技で解除して、深夜まで使っています。",
+        a: `<p>約束を破られた落胆や怒りは自然な感情です。ただ、責める言葉より「心配だった」「悲しかった」という<strong>親自身の気持ちを主語にした伝え方（Iメッセージ）</strong>のほうが子どもに届きやすくなります。</p>
+<ul><li>Wi-Fiルーターの設定強化や端末の預かりなど物理的な管理も選択肢</li><li>ただし強制だけでは「隠れて使う」いたちごっこになりやすい</li><li>衝動が抑えられない背景に依存や発達特性がある場合は専門機関へ</li></ul>
+<div class="say"><b>声かけ例</b>「解除されていて悲しかった。あなたを責めたいんじゃなくて、心配なんだ。」</div>`
+      },
+      {
+        q: "スマホを取り上げたり、解約したりしてもいいのでしょうか？",
+        a: `<p>急な取り上げや全面禁止は、強い反発・関係悪化・孤立を招きやすく、おすすめされていません。目標は「やめさせる」ことではなく<strong>「コントロールして使えるようになる」</strong>ことです。</p>
+<ul><li>時間帯・上限・課金・置き場所など、項目を決めて一緒にルール化する</li><li>紙に書いて見える場所に貼ると、言った言わないのブレが減る</li><li>段階的に調整し、守れたら認める</li></ul>`
+      },
+      {
+        q: "何歳からゲームをさせても大丈夫ですか？",
+        a: `<p>一律の「正解の年齢」はありません。判断のポイントは年齢そのものより、次の3つです。</p>
+<ul><li>発達段階に合った内容のゲームか</li><li>親子でルールを話し合える関係があるか</li><li>睡眠・食事・遊びなど生活全体とのバランスが取れるか</li></ul>
+<p>始めるときに「一緒にルールを決める」経験をセットにすることが、その後のトラブル予防になります。</p>`
+      }
+    ]
+  },
+  {
+    cat: "生活リズム・健康", n: "約130件",
+    items: [
+      {
+        q: "昼夜逆転して、昼過ぎまで起きてきません。無理にでも起こすべきですか？",
+        a: `<p>たたき起こす・無理に起こすことは反発とストレスを招くため、おすすめされていません。まずは本人のペースを尊重しつつ、少しずつリズムを戻すアプローチが基本です。</p>
+<ul><li>起床時間を10〜15分ずつ早める（急激に変えない）</li><li>起きたら朝の光を浴びる、毎日同じ時間に起きることから</li><li>何度も声をかけるより「ご飯はあるからいつでも来てね」と押しつけない</li></ul>
+<div class="say"><b>声かけ例</b>「起きてくれてありがとう。ご飯あるよ。」</div>`
+      },
+      {
+        q: "夜遅くまで動画やゲームがやめられず、朝起きられません。",
+        a: `<p>叱責より、体調や翌日への影響を心配する気持ちを伝える声かけが基本です。夜更かしの背景（友達との通話は夜が中心、など）にまず共感すると話し合いに入りやすくなります。</p>
+<ul><li>寝る1時間前は画面を見ない・スマホはリビングに置くなどのルール</li><li>就寝前のリラックス習慣（お風呂・音楽など）をセットにする</li><li>日中の強い眠気やいびきなどがあれば、睡眠障害の可能性も。専門医へ</li></ul>`
+      },
+      {
+        q: "お風呂に入らない、偏食がひどいなど、生活習慣が乱れています。",
+        a: `<p>強制や説得ではなく、ハードルを下げた「小さな提案」を共感とセットで伝えるのが基本です。偏食は「わがまま」ではなく、感覚過敏や発達特性の影響であることも多いと説明されています。</p>
+<ul><li>「曜日を決めた入浴」「5分だけ片付け」など小さく始める</li><li>食べられる食材から少しずつ広げる。栄養補助食品での補完も現実的な選択肢</li><li>親は「食べたらラッキーくらいの気楽さで」と負担を軽く</li></ul>
+<div class="say"><b>声かけ例</b>「ちょっとだけ入ってみようか。さっぱりすると思うよ。」</div>`
+      },
+      {
+        q: "スマホを見ながらでないと、食事も宿題もしません。",
+        a: `<p>「ながらスマホ」を一気に禁止するのではなく、段階的なルールづくりが勧められています。たとえば「食事中はスマホを置く」など、まず一点に絞った小さな目標から始めます。</p>
+<ul><li>本人と「どの場面なら置けそうか」を話し合う</li><li>できた日をしっかり認める</li><li>集中できる環境（充電場所を別室にする等）を一緒につくる</li></ul>`
+      }
+    ]
+  },
+  {
+    cat: "学校・勉強・不登校", n: "約100件",
+    items: [
+      {
+        q: "学校に行かなくなり、家ではゲームばかりです。",
+        a: `<p>登校を無理に促すのではなく、まず「行かない」ことを責めずに気持ちを聴くことが最優先とされています。「行けない」のは怠けではなく、エネルギーの枯渇や傷つき体験が背景にあることが多いためです。</p>
+<ul><li>学校の話題は避け、好きな話題から会話の糸口をつくる</li><li>「玄関の外に出る」「一緒に散歩」など登校以外の小さなステップを認める</li><li>スクールカウンセラー・フリースクール・サポートステーション等との連携を並行して</li></ul>
+<div class="say"><b>声かけ例</b>「無理しないで、あなたのペースでいいんだよ。」</div>`
+      },
+      {
+        q: "ゲームばかりで、勉強や宿題を全くしません。",
+        a: `<p>「勉強しなさい」と叱るより、共感を先に伝えてからハードルを下げるのが基本形です。</p>
+<ul><li>「先に15分だけ宿題 → その後ゲームOK」など課題を細かく分ける</li><li>タイマーや視覚的なチェックリストで見える化する</li><li>できたら褒める。できない日は「今日はここまででいい」と安心させる</li></ul>
+<div class="say"><b>声かけ例</b>「やりたくない気持ちはわかるよ。まず5分だけ、一緒にやってみない？」</div>`
+      },
+      {
+        q: "学校の話題を出すと機嫌が悪くなります。学校側にはどう伝えれば？",
+        a: `<p>本人には学校の話題を無理に出さず、落ち着いたタイミングを待ちます。学校へは感情ではなく<strong>現状と本人の特性を時系列で客観的に</strong>伝えるのがコツで、面談用の資料づくり（生育歴・困りごと・支援経緯の整理）もチャットで具体的に支援されています。</p>
+<ul><li>担任・スクールカウンセラー・スクールソーシャルワーカーとの連携を依頼する</li><li>学校の対応や出来事は日々記録しておくと相談時の根拠になる</li></ul>`
+      },
+      {
+        q: "友達が会いに来てくれましたが、本人が会いたがりません。",
+        a: `<p>会いたがらないのは「自分のペースを守りたい」気持ちの表れです。無理に会わせず、本人の意思を尊重します。</p>
+<ul><li>友達には「本人のペースで少しずつ。見守ってもらえると嬉しい」と伝える</li><li>友達からの声かけは「急がなくていい」「会いたい気持ちは変わらない」などプレッシャーにならない言葉をお願いする</li></ul>
+<div class="say"><b>声かけ例</b>「無理に会わなくていいよ。気が向いたら教えてね。」</div>`
+      }
+    ]
+  },
+  {
+    cat: "声かけ・親子関係", n: "約110件",
+    items: [
+      {
+        q: "話しかけても「うん」「あー」しか返ってこず、会話になりません。",
+        a: `<p>無理に話させるより、「聞く姿勢」と「そばにいる安心感」を保つことが大切とされています。挨拶や短い肯定的な声かけを日常に増やし、子どもの興味（ゲーム・動画・音楽）に関心を示すことが会話の糸口になります。</p>
+<ul><li>ジャッジしない・遮らない・否定しない</li><li>返事がなくても「おはよう」「おかえり」を続ける</li><li>直接話しにくいときはメモ・LINEなど間接的な手段も有効</li></ul>`
+      },
+      {
+        q: "ゲームに夢中な子に、いつ・どう声をかければいいですか？",
+        a: `<p>タイミングは「ゲームの区切り」や「リラックスしている場面」を選びます。話す前に「今ちょっと話しかけていい？」と一言添えるだけでも反発が減ります。</p>
+<ul><li>ゲームの区切りや食後10分など「話す時間枠」を一緒に決める</li><li>心配は「私メッセージ」で伝える（「あなたは〜」ではなく「私は心配で〜」）</li><li>本人が話す準備ができるまで「いつでも聞くよ」と扉を開けておく</li></ul>
+<div class="say"><b>声かけ例</b>「今キリのいいところ？ ちょっとだけ話しかけていい？」</div>`
+      },
+      {
+        q: "「見守る」と「放置」はどう違うのですか？",
+        a: `<p>チャットでは明確に区別されています。<strong>見守りは、関心と安心感を保ちながら本人のペースを尊重する「積極的な関わり」</strong>。放置は、関わりを断ちサポートしない状態です。</p>
+<ul><li>待つこと自体が信頼関係を育てる大切な関わり</li><li>変化が見えなくても、小さな進歩を見つけて認める</li><li>「ご飯あるよ」「いつでも聞くよ」など、扉を開け続けるのが見守り</li></ul>`
+      },
+      {
+        q: "ゲーム以外の楽しみを持ってほしいのですが、何もやろうとしません。",
+        a: `<p>無理にやらせるのではなく、本人の興味に合わせて環境を用意し、短時間から一緒に試すことが勧められています。</p>
+<ul><li>散歩・料理・お手伝い・工作・音楽・毎日5分の雑談タイムなど</li><li>ゲームの延長線上から始めるのも有効（ゲーム実況を一緒に見る等）</li><li>「楽しい」の小さな積み重ねが心の栄養になる。焦らずペースを尊重</li></ul>`
+      }
+    ]
+  },
+  {
+    cat: "暴言・暴力・激しい反発", n: "約40件",
+    items: [
+      {
+        q: "制限すると激怒し、物を投げたり暴力をふるったりします。",
+        a: `<p>感情が激しい場面では説得せず、<strong>一旦距離を取り、双方が落ち着いてから短く話す</strong>のが基本です。怒りは不安やプレッシャーの防衛反応であることが多いと説明されています。</p>
+<ul><li>落ち着いてから「怒っている気持ちはわかるよ」と受け止め、その後で話す二段階</li><li>完全な無視・放置は孤立感を強めるため「落ち着いたらまた話そう」と扉を残す</li><li><strong>命に関わる暴力があるときは、迷わず警察（110番）・救急へ。</strong>児童相談所や警察の生活安全課も相談先になります</li></ul>`
+      },
+      {
+        q: "ゲームで負けると、尋常でない怒り方をします。",
+        a: `<p>怒りの裏には本人にもコントロールできない苦しさがあります。興奮を抑えるルールを<strong>事前に</strong>家族で決めておくことが提案されています。</p>
+<ul><li>連敗したら休憩する・深呼吸するなど、クールダウンのルールを平常時に決める</li><li>怒りのパターン（時間帯・きっかけ）を記録して把握する</li><li>頻度や激しさが増す場合は専門機関に相談を</li></ul>`
+      },
+      {
+        q: "「こうなったのは親のせいだ」と責められます。",
+        a: `<p>親自身を責めすぎないことが第一です。売り言葉に買い言葉にならず、「支えたい」という姿勢を穏やかに伝える返し方が示されています。</p>
+<div class="say"><b>声かけ例</b>「そう感じさせてたんだね。ごめんね。でも、あなたを大切に思っていることは変わらないよ。」</div>
+<p>口論で傷つけてしまった後の関係修復には、短い謝罪と「また話そう」の一言が有効とされています。</p>`
+      }
+    ]
+  },
+  {
+    cat: "お金・課金のトラブル", n: "約45件",
+    items: [
+      {
+        q: "親のクレジットカードで勝手に高額課金していました。",
+        a: `<p>勝手な高額課金は、しつけや意志の弱さの問題ではなく<strong>「コントロール障害」（衝動を自分で制御できない状態）</strong>として捉えます。だからこそ、説得や約束だけに頼らず、<strong>物理的に「使えない環境」を整えること</strong>が第一の対策です。</p>
+<ul><li>カードは本人の手が届かない場所で管理し、端末にカード情報を残さない</li><li>決済時のパスコード必須化・課金上限設定・利用通知をオンにする</li><li>「取れてしまう環境」を残すことは、本人に失敗を繰り返させることにもなる</li></ul>
+<p>衝動制御の難しさには発達特性が影響している可能性もあります。<strong>医療機関で、薬物療法の余地も含めて相談する</strong>ことが勧められます。</p>
+<p>環境を整えても、それでも起きてしまうことはあります。そのとき、<strong>子どもの行動の全責任を親が負おうとしなくても大丈夫です。</strong>コントロール障害は家庭のしつけだけで解決できるものではなく、医療や警察・支援機関と分担して向き合う問題です。</p>`
+      },
+      {
+        q: "家族の財布からお金を盗みます。注意しても認めません。",
+        a: `<p>繰り返される盗みも「コントロール障害」の表れで、叱責や約束だけでは止まりにくいものです。まず<strong>極力取られないように環境を整備すること</strong>が本人を守ることにもつながります。</p>
+<ul><li>財布・貴重品・キャッシュカードは施錠管理するなど、物理的に取れない環境をつくる</li><li>家庭内で対応しきれないときは、<strong>警察の青少年センター（少年サポートセンター）</strong>などに協力を依頼できる</li><li>衝動制御の背景に発達特性がある可能性もあり、医療機関で薬物療法の余地も含めて相談を</li></ul>
+<p>本人を責め続けるより、「取れない環境＋専門的支援」の組み合わせで衝動と付き合う力を育てていきます。それでもうまくいかないときは、<strong>子どもの行動の全責任を親が負おうとしなくてもいいのです。</strong>「親の育て方のせい」ではなく、専門機関と一緒に分担して抱える問題です。</p>`
+      },
+      {
+        q: "お小遣いをすべて課金に使い、足りないと激しく要求してきます。",
+        a: `<p>金額の大小ではなく「約束と対話」を軸にします。共感は示しつつ、<strong>「約束の期日までは出せない」と冷静に事実を伝える</strong>言い方が提案されています。</p>
+<ul><li>「なぜ今必要か」を責めずに聞き、上限や相談ルールを一緒に決める</li><li>家計の現実を具体的に見せるのも有効</li><li>金銭管理は自立の練習と位置づけ、本人がやりやすい記録方法を一緒に探す</li></ul>`
+      }
+    ]
+  },
+  {
+    cat: "依存・発達特性・医療", n: "約160件",
+    items: [
+      {
+        q: "うちの子は「依存症」なのでしょうか？ 見分け方はありますか？",
+        a: `<p>判断基準として示されているのは次の3点です。</p>
+<ul><li><strong>生活への支障</strong>：睡眠・食事・学業・人間関係に実害が出ているか</li><li><strong>コントロール感</strong>：自分でやめる・調整することができるか</li><li><strong>バランス</strong>：ゲーム以外の活動や楽しみが残っているか</li></ul>
+<p>すぐに「依存」と決めつけず注意深く見守りつつ、悪化が疑われる場合は専門機関での評価を。急激な全面禁止は不安や攻撃性を高めるため、段階的な調整が優先されます。</p>`
+      },
+      {
+        q: "発達障害があると、ゲーム依存になりやすいのでしょうか？",
+        a: `<p>衝動性や自己調整の困難がある子は、強い刺激が得られるゲームに引き寄せられやすく、依存と特性は密接に関係すると説明されています。</p>
+<ul><li>特性がある＝必ず依存になる、ではない</li><li>ストレスからうつ等の「二次障害」が生じることもあり、その場合は医療機関での評価を</li><li>睡眠・食事・運動などの生活習慣で脳の働きを支えることも大切</li></ul>`
+      },
+      {
+        q: "発達検査はどこで受けられますか？ 費用はどれくらい？",
+        a: `<p>児童精神科・発達支援センター等で、WISC等の知能検査を含む専門的な評価が受けられます。費用の目安は保険適用で2〜4万円前後と案内されています。</p>
+<ul><li>予約待ちが長い場合は、待機中にスクールカウンセラーやオンライン相談を活用</li><li>受診時は症状・家族歴・生育歴をリスト化して持参するとスムーズ</li><li>本人が嫌がる場合は無理強いせず、検査を「自分を知る道具」とポジティブに伝える</li></ul>`
+      },
+      {
+        q: "病院に行ってほしいのに、本人が受診を拒否します。",
+        a: `<p>本人の同意なしに治療は進められませんが、無理強いは逆効果。まず安心感と信頼関係づくりを最優先に、「受診したい」と本人が思えたタイミングを逃さないことが大切とされています。</p>
+<ul><li>「一緒に行こうか」「気が向いたらで大丈夫」と安心感を与える誘い方</li><li>訪問看護・オンライン診療など受け入れやすい形を探す</li><li><strong>本人が行かなくても、親だけの相談に十分意味がある</strong>と繰り返し案内されています</li></ul>`
+      },
+      {
+        q: "どこに相談すればいいのか分かりません。",
+        a: `<p>目的・年齢別に、次のような窓口が案内されています。</p>
+<ul><li><strong>心の健康・依存</strong>：精神保健福祉センター、保健所、精神科・心療内科</li><li><strong>学校関係</strong>：スクールカウンセラー、スクールソーシャルワーカー、教育相談</li><li><strong>発達</strong>：発達障害者支援センター、児童精神科</li><li><strong>進路・就労</strong>：若者サポートステーション、ハローワーク</li><li><strong>家庭・安全</strong>：子ども家庭支援センター、児童相談所</li></ul>
+<p>相談先が多すぎて混乱するときは、信頼できる窓口を1つに絞り、必要に応じて連携してもらう形が勧められています。</p>`
+      }
+    ]
+  },
+  {
+    cat: "家族のこと・親自身のケア", n: "約230件",
+    items: [
+      {
+        q: "毎日注意ばかりで、親の自分が疲れ果ててしまいました。",
+        a: `<p>実は<strong>全テーマの中で最も多い相談</strong>です。チャットは解決策より先に「そう感じるのは当然」「頑張っている証拠」と気持ちを受け止め、親自身のケアを最優先にするよう繰り返し伝えています。</p>
+<ul><li>親が倒れると支えられなくなる。休む時間の確保は「子どものため」でもある</li><li>感情を紙に書き出す・信頼できる人や家族会に話す</li><li>完璧な親を目指さず、期待を緩めて「今の子ども」を受け入れる</li></ul>
+<div class="say"><b>セルフトーク例</b>「これも私の大事な時間」「リセットタイム」</div>`
+      },
+      {
+        q: "つい怒ってしまいます。アンガーマネジメントの方法は？",
+        a: `<p>怒りは子どもを思うがゆえの自然なサインと位置づけた上で、具体的なステップが示されています。</p>
+<ul><li>怒りのサイン（体の熱さ・早口）に気づいたら深呼吸・その場を離れる</li><li>注意は1〜2点に絞り、良い点を先に伝える</li><li>怒る代わりに「認める・感謝する」声かけを増やす</li></ul>
+<p>うまくいかない日があっても自分を責めないこと。カウンセリングの利用も勧められています。</p>`
+      },
+      {
+        q: "夫婦で対応方針が違い、喧嘩になってしまいます。",
+        a: `<p>「ゲームくらい放っておけ」派と「心配」派で対立する相談が多数あります。方針の統一は大切ですが、まず<strong>相手の心配や気持ちに共感してから</strong>、「私はこう感じた」と自分を主語に短く伝えることが勧められています。</p>
+<ul><li>落ち着いた時間帯を選び、「子どものために」という共通目的を確認する</li><li>家のルールを紙に書いて、夫婦間の言葉のブレを減らす</li><li>難しい場合は夫婦カウンセリングや家族支援など第三者の活用を</li></ul>`
+      },
+      {
+        q: "きょうだいへの暴力や不仲に悩んでいます。",
+        a: `<p>まず<strong>被害を受けるきょうだいの安全確保が最優先</strong>です。その上で、無理に仲良くさせず、それぞれの気持ちに寄り添う方針が示されています。</p>
+<ul><li>暴力には「気持ちは受け止めるが、暴力は困る」と冷静に短く繰り返す</li><li>目の届く時間を増やすなどの環境調整</li><li>「今からでも間に合う」。必要に応じて家族療法など第三者の支援を</li></ul>`
+      },
+      {
+        q: "親の自分もスマホがやめられません。",
+        a: `<p>自分の課題に気づけていること自体が肯定的に評価されています。親が変わる姿は、子どもへの何よりの手本になります。</p>
+<ul><li>使わない時間に何をするか「代替行動」（散歩・読書など）を先に決める</li><li>家族全員での「デジタルオフ時間」をつくる</li><li>自責せず、少しずつ。つらい場合は相談窓口の利用も</li></ul>`
+      }
+    ]
+  },
+  {
+    cat: "進路・自立・ひきこもり", n: "約70件",
+    items: [
+      {
+        q: "高校卒業後、家にいるだけの生活が続いています。",
+        a: `<p>本人のペースとエネルギーの回復を尊重し、無理に急かさないことが大前提とされています。その上で、スモールステップの具体例が示されています。</p>
+<ul><li>生活リズムの維持 → 短い家事 → 短時間の外出 → 小さな目標設定</li><li>若者サポートステーションや就労移行支援などの支援機関の活用</li><li>本人が拒否しても、親だけの相談から始められる</li></ul>`
+      },
+      {
+        q: "プロゲーマーになりたいと言って、大学を休学しています。",
+        a: `<p>夢を頭ごなしに否定せず、本人の目標を尊重しながら<strong>現実的な課題を一緒に調べる</strong>形が提案されています。</p>
+<ul><li>必要なスキル・実績づくり・収入の不安定さ・健康管理を一緒に整理する</li><li>復学・退学などの選択はメリット・デメリットを本人と書き出して比較</li><li>休学中も大学の学生相談室は利用できることが多い</li></ul>
+<p>「共感」と「現実の共有」を分けて、感情の受け止めと事務的な確認を別々の場で行うのがコツとされています。</p>`
+      },
+      {
+        q: "働く気配のない成人した子に、どう関わればいいですか？",
+        a: `<p>成人した子には、本人の意思の尊重がより重要になります。「支えきれなくなったら自分で生きて」といった突き放す伝え方は孤立感を強めるため、<strong>「一緒に自立を目指す」というメッセージへの言い換え</strong>が提案されています。</p>
+<ul><li>バイトを始めたい等の小さな動きは急かさず「助けが必要なときは言ってね」と待つ</li><li>「底つき」を待つのではなく、小さな成功体験を一緒につくる</li><li>見守りか自立促進かはケースによる。専門機関と連携しながら判断を</li></ul>`
+      }
+    ]
+  },
+  {
+    cat: "ネットの危険・SNS", n: "約30件",
+    items: [
+      {
+        q: "SNSで知り合った人に「会いに来て」と誘われ、行きたがっています。",
+        a: `<p>頭ごなしの禁止は隠れて行動するリスクを高めます。会いたい気持ちをまず認めた上で、<strong>「一緒に安全を確かめよう」</strong>と親の同行や事前確認をルール化する伝え方が段階的に示されています。</p>
+<ul><li>実際の被害ニュースを「危険性を一緒に考える教材」として反発させずに使う話法</li><li>「あなたを疑っているのではなく、相手を確かめたい」という伝え方</li><li>切迫した状況では警察相談専用電話（#9110）も</li></ul>`
+      },
+      {
+        q: "オンライングループで性的な話を聞かされているようです。",
+        a: `<p>偶然知った内容を直接問い詰めることは、子どもとの間に壁を作るため避けるよう助言されています。</p>
+<ul><li>「嫌なことがあったらいつでも話して。あなたの味方だよ」と安心の土台をつくる</li><li>性教育は「命と相手を大切にする話」として日常会話に少しずつ織り交ぜる</li><li>心のケアにはスクールソーシャルワーカー等の専門支援との連携を</li></ul>`
+      },
+      {
+        q: "子どものLINEの中身を見てもいいのでしょうか？",
+        a: `<p>安全を守りたい親の思いと、子どものプライバシーの両立がテーマです。同意なく見ることは信頼関係を損なうリスクがあるとされています。</p>
+<ul><li>「全部見る」のではなく「困ったときに一緒に見る」形を話し合う</li><li>「あなたを大切に思っているから守りたい」と目的を伝える</li><li>年齢に応じて、見守り設定の内容も一緒に決め直していく</li></ul>`
+      }
+    ]
+  }
+];
+
+const list = document.getElementById('list');
+const chipsBox = document.getElementById('chips');
+const input = document.getElementById('q-input');
+const empty = document.getElementById('empty');
+let activeCat = null;
+
+// build chips
+const allChip = document.createElement('button');
+allChip.className = 'chip'; allChip.textContent = 'すべて';
+allChip.setAttribute('aria-pressed', 'true');
+allChip.onclick = () => { activeCat = null; syncChips(); render(); };
+chipsBox.appendChild(allChip);
+DATA.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = c.cat;
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => { activeCat = (activeCat === c.cat) ? null : c.cat; syncChips(); render(); };
+  chipsBox.appendChild(b);
+});
+function syncChips(){
+  [...chipsBox.children].forEach((b,i) => {
+    const on = i === 0 ? activeCat === null : b.textContent === activeCat;
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function render(){
+  const kw = input.value.trim().toLowerCase();
+  list.innerHTML = '';
+  let shown = 0;
+  DATA.forEach(c => {
+    if (activeCat && c.cat !== activeCat) return;
+    const items = c.items.filter(it =>
+      !kw || (it.q + it.a).toLowerCase().includes(kw)
+    );
+    if (!items.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'cat';
+    sec.innerHTML = `<div class="cat-head"><h2>${c.cat}</h2><span class="n">相談${c.n}</span></div>`;
+    items.forEach(it => {
+      shown++;
+      const qa = document.createElement('div');
+      qa.className = 'qa';
+      const btn = document.createElement('button');
+      btn.className = 'q';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = `<span class="qmark">Q</span><span>${it.q}</span>
+        <svg class="tgl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+      const a = document.createElement('div');
+      a.className = 'a';
+      a.innerHTML = it.a;
+      btn.onclick = () => {
+        const open = qa.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      };
+      qa.append(btn, a);
+      sec.appendChild(qa);
+    });
+    list.appendChild(sec);
+  });
+  empty.style.display = shown ? 'none' : 'block';
+}
+
+input.addEventListener('input', render);
+render();
+</script>
+
+</body>
+</html>
